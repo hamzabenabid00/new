@@ -17,7 +17,7 @@ public class ProduitCollection {
     @FindBy(xpath = "//h5[contains(@class,'product-item-name')]//a")
     private List<WebElement> produits;
 
-    @FindBy(xpath = "/html/body/main/div/section/div[2]/div/div[5]/div[2]/div/div/h1")
+    @FindBy(xpath = "//h1")
     private WebElement produitTitre;
 
     public ProduitCollection() {
@@ -26,25 +26,21 @@ public class ProduitCollection {
 
     public void findproduct(String nomProduit) {
         WebDriverWait wait = new WebDriverWait(Config.driver, Duration.ofSeconds(20));
-        boolean produitTrouve = false;
 
-        for (WebElement p:produits) {
-            for (WebElement produit : produits) {
-                if (produit.getText().contains(nomProduit)) {
-                    wait.until(ExpectedConditions.visibilityOf(produit));
-                    produit.click();
-                    produitTrouve = true;
-                    return;
-                }
+        for (WebElement produit : wait.until(ExpectedConditions.visibilityOfAllElementsLocatedBy(
+                org.openqa.selenium.By.xpath("//h5[contains(@class,'product-item-name')]//a")))) {
+            if (produit.getText().contains(nomProduit)) {
+                wait.until(ExpectedConditions.elementToBeClickable(produit)).click();
+                return;
             }
-            
         }
 
-     
+        Assert.fail("Produit introuvable dans la collection: " + nomProduit);
     }
 
     public void verification(String titre) {
-      
+        WebDriverWait wait = new WebDriverWait(Config.driver, Duration.ofSeconds(20));
+        wait.until(ExpectedConditions.visibilityOf(produitTitre));
         Assert.assertTrue(produitTitre.getText().contains(titre));
     }
 }
